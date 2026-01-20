@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Вхід у гру</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: #1a1a2e; 
+            color: white; 
+            margin: 0; 
+            height: 100vh; /* На весь екран */
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        
+        .auth-card { 
+            background: #16213e; 
+            padding: 40px; 
+            border-radius: 15px; 
+            width: 100%; 
+            max-width: 350px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); 
+            border: 1px solid #0f3460;
+            text-align: center;
+        }
+
+        h2 { margin-top: 0; color: #e94560; margin-bottom: 20px; }
+
+        /* Стилізація полів Django форми */
+        p { text-align: left; margin-bottom: 15px; color: #a0a0a0; font-size: 14px; }
+        
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 5px; 
+            background: #0f3460; 
+            border: 1px solid #1a1a2e; 
+            color: white; 
+            border-radius: 5px; 
+            box-sizing: border-box; /* Щоб padding не ламав ширину */
+            font-size: 16px;
+        }
+        
+        input:focus { outline: none; border-color: #e94560; }
+
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background: #e94560; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            font-size: 18px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 20px; 
+            transition: 0.2s;
+        }
+        
+        button:hover { background: #c0392b; }
+
+        .link { margin-top: 20px; display: block; color: #a0a0a0; text-decoration: none; font-size: 14px; }
+        .link:hover { color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <div style="font-size: 50px; margin-bottom: 10px;">⚽</div>
+        <h2>Менеджер УПЛ</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Увійти</button>
+        </form>
+
+        <a href="{% url 'register' %}" class="link">Немає акаунту? Реєстрація</a>
+    </div>
+
+</body>
+</html>

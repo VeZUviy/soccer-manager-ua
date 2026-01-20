@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ p.last_name }} - Профайл</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: white; padding: 20px; }
+        .btn-back { background: #16213e; color: #ccc; padding: 8px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #0f3460; }
+        
+        .profile-header { display: flex; align-items: center; background: #16213e; padding: 30px; border-radius: 15px; margin: 20px 0; border-left: 8px solid #e94560; justify-content: space-between; }
+        
+        .btn-sell-profile { background: #e74c3c; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: 2px solid #c0392b; cursor: pointer; }
+        .btn-sell-profile:hover { background: #c0392b; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: #16213e; padding: 20px; border-radius: 10px; border: 1px solid #0f3460; margin-bottom: 20px; }
+        .card h3 { border-bottom: 1px solid #333; padding-bottom: 10px; margin-top: 0; color: #2ecc71; }
+
+        /* Скіли */
+        .skill-row { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center; }
+        .progress-bg { width: 50%; background: #0f3460; height: 8px; border-radius: 4px; }
+        .progress-fill { background: #3498db; height: 100%; border-radius: 4px; }
+        .val { font-weight: bold; width: 30px; text-align: right; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { text-align: left; color: #aaa; padding: 8px; border-bottom: 1px solid #333; }
+        td { padding: 8px; border-bottom: 1px solid #333; }
+    </style>
+</head>
+<body>
+    <a href="{% url 'team_detail' p.team.id %}" class="btn-back">← До команди</a>
+
+    <div class="profile-header">
+        <div style="display: flex; align-items: center;">
+            <div style="background: #e94560; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; margin-right: 20px; border: 3px solid white;">
+                {{ p.overall }}
+            </div>
+            <div>
+    <h1 style="margin: 0;">{{ p.first_name }} {{ p.last_name }}</h1>
+    <p style="margin: 5px 0; color: #aaa;">{{ p.position }} | {{ p.age }} років | {{ p.team.name }}</p>
+    
+    <div style="display: flex; gap: 20px; align-items: center; margin-top: 10px;">
+        <div style="background: #1f2b4d; padding: 5px 10px; border-radius: 5px; border: 1px solid #2ecc71;">
+            <span style="color: #aaa; font-size: 12px;">Ринкова вартість</span><br>
+            <span style="color: #2ecc71; font-weight: bold; font-size: 18px;">${{ p.market_value }}</span>
+        </div>
+
+        <div style="background: #1f2b4d; padding: 5px 10px; border-radius: 5px; border: 1px solid #f1c40f;">
+            <span style="color: #aaa; font-size: 12px;">Рівень таланту</span><br>
+            <span style="color: #f1c40f; font-weight: bold; font-size: 18px;">
+                {{ p.talent }}/9 
+                {% if p.talent == 9 %}💎{% elif p.talent >= 7 %}⭐{% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+
+        {% if user.is_authenticated and p.team.manager == user %}
+            {% if not p.is_transfer_listed %}
+                <a href="{% url 'sell_player' p.id %}" class="btn-sell-profile">💰 Виставити на трансфер</a>
+            {% else %}
+                <span style="color: #2ecc71; font-weight: bold;">Вже на ринку</span>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="grid">
+        <div>
+            <div class="card">
+                <h3>📈 Динаміка Моралі</h3>
+                <div style="height: 200px; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="moraleChart"></canvas>
+                    <p id="noDataMsg" style="display: none; color: #777;">Ще недостатньо матчів для графіка</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Характеристики</h3>
+                
+                <div class="skill-row">
+                    <span>{{ labels.power }}</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: {{ p.skill_power }}%;"></div></div>
+                    <span class="val">{{ p.skill_power }}</span>
+                </div>
+                
+                <div class="skill-row">
+                    <span>{{ labels.speed }}</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: {{ p.skill_speed }}%;"></div></div>
+                    <span class="val">{{ p.skill_speed }}</span>
+                </div>
+
+                <div class="skill-row">
+                    <span>{{ labels.defending }}</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: {{ p.skill_defending }}%;"></div></div>
+                    <span class="val">{{ p.skill_defending }}</span>
+                </div>
+
+                <div class="skill-row">
+                    <span>{{ labels.positioning }}</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: {{ p.skill_positioning }}%;"></div></div>
+                    <span class="val">{{ p.skill_positioning }}</span>
+                </div>
+
+                <div class="skill-row">
+                    <span>{{ labels.finishing }}</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: {{ p.skill_finishing }}%;"></div></div>
+                    <span class="val">{{ p.skill_finishing }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h3>📜 Історія Кар'єри</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Сезон</th>
+                            <th>Команда</th>
+                            <th>Ігри</th>
+                            <th>Голи</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #1f2b4d;">
+                            <td>Поточний</td>
+                            <td>{{ p.team.name }}</td>
+                            <td>{{ p.matches_played }}</td>
+                            <td>{{ p.goals_scored }}</td>
+                        </tr>
+                        {% for h in p.history.all %}
+                        <tr>
+                            <td>{{ h.season_year }}</td>
+                            <td>{{ h.team_name }}</td>
+                            <td>{{ h.matches }}</td>
+                            <td>{{ h.goals }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h3>Трансфери</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Звідки</th>
+                            <th>Куди</th>
+                            <th>Сума</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transfers %}
+                        <tr>
+                            <td>{{ t.date|date:"d.m.y" }}</td>
+                            <td>{{ t.old_team.name }}</td>
+                            <td>{{ t.new_team.name }}</td>
+                            <td style="color: #2ecc71;">${{ t.price }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="text-align: center; color: #555;">Трансферів не було</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('moraleChart').getContext('2d');
+        const moraleData = {{ p.morale_history|safe }}; // Отримуємо дані з Django
+
+        if (!moraleData || moraleData.length === 0) {
+            document.getElementById('moraleChart').style.display = 'none';
+            document.getElementById('noDataMsg').style.display = 'block';
+        } else {
+            // Створюємо мітки 1, 2, 3...
+            const labels = moraleData.map((_, index) => index + 1);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Мораль',
+                        data: moraleData,
+                        borderColor: '#2ecc71',
+                        backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { color: '#333' } },
+                        x: { display: false }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

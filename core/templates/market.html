@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Трансферний Ринок</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: white; margin: 0; padding: 20px; }
+        
+        .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .btn-back { background: #16213e; color: #ccc; padding: 10px 20px; text-decoration: none; border-radius: 5px; border: 1px solid #0f3460; font-weight: bold; }
+        
+        /* Бюджет */
+        .budget-card { background: #0f3460; color: #2ecc71; padding: 10px 20px; border-radius: 5px; font-weight: bold; border: 1px solid #2ecc71; }
+
+        /* Сітка гравців */
+        .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        
+        .player-card { background: #16213e; padding: 20px; border-radius: 10px; text-align: center; border-top: 4px solid #3498db; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .player-card:hover { transform: translateY(-5px); background: #1f2b4d; }
+        .my-player { border-top-color: #f1c40f; }
+
+        .p-name { font-size: 18px; font-weight: bold; margin: 10px 0 5px; }
+        .p-team { color: #a0a0a0; font-size: 13px; margin-bottom: 15px; }
+        .p-price { font-size: 22px; color: #2ecc71; font-weight: bold; margin-bottom: 15px; }
+        
+        .btn-buy { display: block; background: #2980b9; color: white; padding: 8px; border-radius: 5px; text-decoration: none; font-weight: bold; }
+        .btn-buy:hover { background: #3498db; }
+        .btn-disabled { background: #333; color: #555; cursor: not-allowed; }
+
+        h1 { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #0f3460; padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="{% url 'home' %}" class="btn-back">← Кабінет</a>
+        {% if my_team %}
+            <div class="budget-card">Бюджет: ${{ my_team.budget }}</div>
+        {% endif %}
+    </div>
+
+    <h1>🛒 Трансферний Ринок</h1>
+
+    <div class="market-grid">
+        {% for p in players %}
+        <div class="player-card {% if p.team == my_team %}my-player{% endif %}">
+            <div style="font-size: 30px;">🏃</div>
+            <div class="p-name">{{ p.last_name }}</div>
+            <div class="p-team">{{ p.team.name }}</div>
+            <div class="p-price">${{ p.transfer_price }}</div>
+
+            {% if my_team %}
+                {% if p.team == my_team %}
+                    <span style="color: #f1c40f; font-size: 12px;">Ваш лот</span>
+                {% elif my_team.budget >= p.transfer_price %}
+                    <a href="{% url 'buy_player' p.id %}" class="btn-buy">Купити</a>
+                {% else %}
+                    <span style="color: #e74c3c; font-size: 12px;">Бракує коштів</span>
+                {% endif %}
+            {% endif %}
+        </div>
+        {% empty %}
+            <p style="text-align: center; grid-column: 1/-1; color: #777;">На ринку поки що пусто.</p>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

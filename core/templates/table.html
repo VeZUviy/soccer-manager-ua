@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Турнірна таблиця</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: white; margin: 0; padding: 20px; }
+        .top-nav { margin-bottom: 20px; }
+        .btn-back { background: #16213e; color: #ccc; padding: 10px 20px; text-decoration: none; border-radius: 5px; border: 1px solid #0f3460; font-weight: bold; }
+        
+        .container { display: flex; gap: 20px; align-items: flex-start; max-width: 1400px; margin: 0 auto; }
+        
+        /* ЛІВА ЧАСТИНА (Таблиця) */
+        .table-section { flex: 2; }
+        
+        /* ПРАВА ЧАСТИНА (Інфо) */
+        .sidebar-section { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+
+        /* Стилі блоків у сайдбарі */
+        .info-card { background: #16213e; padding: 15px; border-radius: 10px; border: 1px solid #0f3460; }
+        .info-title { text-align: center; color: #f1c40f; margin-top: 0; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 10px; }
+        
+        /* Міні-матчі */
+        .mini-match { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid #222; }
+        .mini-match:last-child { border-bottom: none; }
+        .mm-score { font-weight: bold; color: #2ecc71; background: #0f3460; padding: 0 5px; border-radius: 3px; }
+        .mm-vs { color: #555; }
+
+        /* Таблиці */
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 10px; overflow: hidden; margin-bottom: 30px; }
+        th { background: #0f3460; padding: 10px; text-align: center; color: #a0a0a0; font-size: 12px; }
+        td { padding: 8px; text-align: center; border-bottom: 1px solid #0f3460; }
+        tr.my-team { background-color: #2c3e50; border-left: 5px solid #f1c40f; }
+        
+        /* Панель сезону */
+        .season-panel { background: #16213e; padding: 20px; border-radius: 10px; text-align: center; border: 1px solid #0f3460; margin-top: 20px; }
+        .btn-action { display: block; width: 100%; padding: 15px; border-radius: 5px; text-decoration: none; font-weight: bold; text-transform: uppercase; margin-top: 10px; }
+        .btn-play { background: #e94560; color: white; }
+    
+    
+        .league-nav { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .league-btn { 
+        padding: 8px 15px; border-radius: 20px; text-decoration: none; 
+        font-size: 13px; font-weight: bold; background: #0f3460; color: #aaa; 
+        border: 1px solid #1f2b4d; transition: 0.2s;
+        }
+        .league-btn:hover { background: #16213e; color: white; }
+        .league-btn.active { background: #e94560; color: white; border-color: #e94560; }
+</style>
+
+<div class="league-nav">
+    {% for league in all_leagues %}
+        <a href="{% url 'league_table_detail' league.id %}" 
+           class="league-btn {% if league == active_league %}active{% endif %}">
+           {{ league.name }} 🇺🇦🇬🇧🇪🇸
+        </a>
+    {% endfor %}
+</div>
+
+
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="{% url 'home' %}" class="btn-back">← Кабінет</a>
+    </div>
+
+    <div class="container">
+        
+        <div class="table-section">
+            <h1 style="text-align: center;">🏆 Турнірна Таблиця</h1>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th width="30">#</th>
+                        <th>Команда</th>
+                        <th width="30">І</th>
+                        <th width="30">В</th>
+                        <th width="30">Н</th>
+                        <th width="30">П</th>
+                        <th width="50">Голи</th>
+                        <th width="30">Очк</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in table %}
+                <tr class="{% if row.team == my_team %}my-team{% endif %}">
+                    <td>{{ forloop.counter }}</td>
+                    <td style="text-align: left;">
+                        <a href="{% url 'team_detail' row.team.id %}" style="color: white; text-decoration: none; font-weight: bold;">
+                            {{ row.team.name }}
+                        </a>
+                    </td>
+                    <td>{{ row.played }}</td>
+                    <td style="color:#aaa">{{ row.wins }}</td>
+                    <td style="color:#aaa">{{ row.draws }}</td>
+                    <td style="color:#aaa">{{ row.losses }}</td>
+                    <td style="font-size: 11px; color:#aaa">{{ row.gf }}-{{ row.ga }}</td>
+                    <td style="color: #f1c40f; font-weight: bold;">{{ row.points }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8">Сезон не розпочато</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="season-panel">
+                {% if games_left %}
+                    <h3>Наступний день</h3>
+                    <a href="{% url 'play_tour' %}" class="btn-action btn-play">
+    ▶️ Наступний день 
+    {% if next_matches %}
+        <span style="font-size: 12px; font-weight: normal; display: block; margin-top: 5px;">
+            ({{ next_matches.0.date_time|date:"d.m.Y" }})
+        </span>
+    {% endif %}
+</a>
+                {% else %}
+                    <h3 style="color: #f1c40f;">🏆 Сезон завершено!</h3>
+                    <a href="{% url 'new_season' %}" class="btn-action btn-new" style="background: #2ecc71;">🔄 Новий сезон</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+
+            {% if next_matches %}
+            <div class="info-card">
+                <h4 class="info-title">📅 Наступні ігри</h4>
+                {% for m in next_matches %}
+                <div class="mini-match">
+                    <span style="width: 45%; text-align: right;">{{ m.home_team.name }}</span>
+                    <span class="mm-vs">vs</span>
+                    <span style="width: 45%;">{{ m.away_team.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if last_matches %}
+            <div class="info-card">
+                <h4 class="info-title">✅ Результати туру</h4>
+                {% for m in last_matches %}
+                <div class="mini-match">
+                    <span style="width: 40%; text-align: right;">{{ m.home_team.name }}</span>
+                    <span class="mm-score">{{ m.home_score }}:{{ m.away_score }}</span>
+                    <span style="width: 40%;">{{ m.away_team.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+                        <div class="info-card">
+                <h4 class="info-title">👟 Бомбардири</h4>
+                <table style="margin: 0; width: 100%;">
+                    <thead>
+                        <tr style="color: #555; font-size: 10px; text-transform: uppercase;">
+                            <th style="text-align: left; padding-left: 5px;">Гравець</th>
+                            <th style="text-align: left;">Клуб</th>
+                            <th style="text-align: center;">Голи</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in top_scorers %}
+                        <tr style="border-bottom: 1px solid #222;">
+                            <td style="text-align: left; padding: 6px 5px; font-size: 13px;">
+                                {{ p.last_name }}
+                            </td>
+                            
+                            <td style="text-align: left; padding: 6px 0; font-size: 11px; color: #aaa;">
+                                {{ p.team.name }}
+                            </td>
+                            
+                            <td style="font-weight: bold; color: #2ecc71; padding: 6px 5px; text-align: center;">
+                                {{ p.goals_scored }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+
+        </div>
+    </div>
+
+</body>
+</html>

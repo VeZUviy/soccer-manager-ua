@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Звіт матчу</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: white; margin: 0; padding: 20px; text-align: center; }
+        
+        .top-nav { text-align: left; margin-bottom: 20px; }
+        .btn-back { background: #16213e; color: #ccc; padding: 10px 20px; text-decoration: none; border-radius: 5px; border: 1px solid #0f3460; font-weight: bold; }
+
+        .scoreboard { background: #16213e; padding: 30px; border-radius: 15px; max-width: 600px; margin: 0 auto 30px; border: 1px solid #0f3460; }
+        .teams { display: flex; justify-content: space-between; align-items: center; font-size: 24px; font-weight: bold; }
+        .score { font-size: 60px; color: #e94560; font-family: monospace; }
+        .date { color: #a0a0a0; margin-top: 10px; font-size: 14px; }
+
+        .log-container { max-width: 600px; margin: 0 auto; background: #16213e; border-radius: 10px; padding: 20px; text-align: left; }
+        .log-item { padding: 8px 0; border-bottom: 1px solid #0f3460; font-size: 14px; }
+        .log-item:last-child { border-bottom: none; }
+        
+        .goal { color: #2ecc71; font-weight: bold; }
+        .card { color: #f1c40f; }
+        .save { color: #3498db; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="{% url 'calendar' %}" class="btn-back">← Календар</a>
+    </div>
+
+    <div class="scoreboard">
+        <div class="teams">
+            <div style="width: 40%">{{ match.home_team.name }}</div>
+            <div class="score">{{ match.home_score }} - {{ match.away_score }}</div>
+            <div style="width: 40%">{{ match.away_team.name }}</div>
+        </div>
+        <div class="date">{{ match.date_time|date:"d E Y, H:i" }}</div>
+    </div>
+
+    <h3>Хронологія подій</h3>
+    <div class="log-container">
+        {% for event in match.match_log %}
+            <div class="log-item">
+                {% if 'ГОЛ' in event %} <span class="goal">{{ event }}</span>
+                {% elif 'картк' in event %} <span class="card">{{ event }}</span>
+                {% elif 'Сейв' in event %} <span class="save">{{ event }}</span>
+                {% else %} {{ event }}
+                {% endif %}
+            </div>
+        {% empty %}
+            <p style="text-align: center; color: #777;">Матч пройшов спокійно без записів.</p>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

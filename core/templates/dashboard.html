@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Кабінет Менеджера - {{ my_team.name }}</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: white; margin: 0; padding-bottom: 40px; }
+
+        /* --- HEADER --- */
+        .header { background: #16213e; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f3460; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .team-info h1 { margin: 0; font-size: 24px; display: flex; align-items: center; gap: 10px; }
+        .budget { color: #2ecc71; font-weight: bold; font-size: 18px; margin-top: 5px; }
+        .user-panel { font-size: 14px; color: #aaa; }
+        .logout { color: #e74c3c; text-decoration: none; font-weight: bold; margin-left: 10px; transition: 0.2s; }
+        .logout:hover { color: #ff6b6b; }
+
+        /* --- GRID --- */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; padding: 30px; max-width: 1200px; margin: 0 auto; }
+        
+        .card { background: #0f3460; padding: 25px; border-radius: 15px; transition: transform 0.2s, background 0.2s; text-decoration: none; color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 140px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 1px solid transparent; }
+        .card:hover { transform: translateY(-5px); background: #16213e; border-color: #3498db; }
+        .card h3 { margin: 15px 0 5px 0; font-size: 18px; }
+        .card p { font-size: 13px; color: #a0a0a0; margin: 0; }
+        .icon { font-size: 32px; }
+
+        /* --- ГОЛОВНА КАРТКА (NEXT MATCH) --- */
+        .card-next-match { 
+            grid-column: 1 / -1; 
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%); 
+            border: 1px solid #2c3e50;
+            padding: 0; 
+            display: flex; 
+            flex-direction: row; 
+            justify-content: space-between; 
+            align-items: stretch;
+            overflow: hidden;
+            min-height: 180px;
+            position: relative;
+        }
+
+        .match-left { padding: 30px; flex: 2; display: flex; flex-direction: column; justify-content: center; z-index: 2; }
+        .match-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #f1c40f; margin-bottom: 10px; font-weight: bold; }
+        .match-vs { font-size: 28px; font-weight: bold; margin-bottom: 5px; line-height: 1.2; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .match-time { font-size: 16px; color: #ccc; display: flex; align-items: center; gap: 8px; }
+
+        /* Права частина з таймером */
+        .match-right { 
+            background: rgba(0,0,0,0.2); 
+            flex: 1; 
+            min-width: 220px;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px;
+            border-left: 1px solid rgba(255,255,255,0.05);
+            gap: 10px;
+        }
+
+        /* Стилі для кнопок */
+        .play-btn { 
+            background: #3498db; /* Синій колір для "Складу" */
+            color: #fff; 
+            padding: 12px 25px; 
+            border-radius: 30px; 
+            text-decoration: none; 
+            font-weight: bold; 
+            font-size: 14px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+            transition: 0.2s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .play-btn:hover { background: #2980b9; transform: scale(1.05); }
+        
+        .new-season-btn { background: #f1c40f; color: #1a1a2e; padding: 12px 25px; border-radius: 30px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4); }
+
+        .bg-decor { position: absolute; top: -20px; right: 20%; font-size: 150px; opacity: 0.05; pointer-events: none; transform: rotate(-10deg); }
+
+        @media (max-width: 700px) {
+            .card-next-match { flex-direction: column; text-align: center; }
+            .match-left { padding: 20px; align-items: center; }
+            .match-right { border-left: none; border-top: 1px solid rgba(255,255,255,0.05); padding: 20px; flex-direction: row; justify-content: space-around; }
+            .match-vs { font-size: 22px; }
+        }
+
+        /* --- WORLD SECTION --- */
+        .world-section { grid-column: 1 / -1; background: #16213e; padding: 20px; border-radius: 15px; border: 1px solid #2c3e50; margin-top: 10px; }
+        .world-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .league-tag { 
+            background: #0f3460; color: #ccc; padding: 8px 15px; border-radius: 20px; 
+            font-size: 13px; text-decoration: none; display: flex; align-items: center; gap: 8px; 
+            border: 1px solid transparent; transition: 0.2s; 
+        }
+        .league-tag:hover { background: #2c3e50; color: white; border-color: #3498db; }
+        .league-tag.active { border-color: #2ecc71; background: #1f2b4d; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="team-info">
+            <h1>
+                <span style="font-size: 30px;">🛡️</span> 
+                <div>
+                    {{ my_team.name }}
+                    <div class="budget">💰 ${{ my_team.budget }}</div>
+                </div>
+            </h1>
+        </div>
+        <div class="user-panel">
+            Менеджер: <strong>{{ user.username }}</strong>
+            <a href="{% url 'logout' %}" class="logout">Вийти ➔</a>
+        </div>
+    </div>
+
+    <div class="grid-container">
+
+        <div class="card card-next-match">
+            <div class="bg-decor">⚽</div>
+            
+            <div class="match-left">
+                {% if next_match %}
+                    <div class="match-label">Наступний матч</div>
+                    <div class="match-vs">
+                        {{ next_match.home_team.name }} <span style="color: #e94560;">vs</span> {{ next_match.away_team.name }}
+                    </div>
+                    
+                    <span id="match-time-data" style="display:none;">{{ next_match.date_time|date:"c" }}</span>
+                    
+                    <div class="match-time">
+                        📅 {{ next_match.date_time|date:"d E" }} | ⏰ {{ next_match.date_time|date:"H:i" }} | {{ next_match.home_team.league.name }}
+                    </div>
+                {% else %}
+                    <div class="match-label">Сезон завершено</div>
+                    <div class="match-vs">🏆 Час підсумків</div>
+                    <div class="match-time">Всі матчі зіграно</div>
+                {% endif %}
+            </div>
+
+            <div class="match-right">
+                
+                {% if next_match %}
+                    <div style="text-align: center; margin-bottom: 5px;">
+                        <div style="font-size: 11px; color: #aaa; text-transform: uppercase;">До початку</div>
+                        <div id="countdown" style="font-size: 32px; font-weight: bold; color: #2ecc71; font-family: monospace;">
+                            --:--:--
+                        </div>
+                    </div>
+
+                    <a href="{% url 'manage_squad' %}" class="play-btn">
+                        📋 Виставити склад
+                    </a>
+                {% else %}
+                    <div style="font-size: 40px;">🏁</div>
+                    <a href="{% url 'new_season' %}" class="new-season-btn">🔄 НОВИЙ СЕЗОН</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="world-section">
+            <h3 style="margin: 0 0 10px 0; color: #f1c40f; font-size: 16px; text-transform: uppercase;">🌍 Чемпіонати</h3>
+            <div class="world-grid">
+                {% for league in all_leagues %}
+                    <a href="{% url 'league_table_detail' league.id %}" class="league-tag">
+                        <span>
+                            {% if "Ukraine" in league.country %}🇺🇦
+                            {% elif "England" in league.country %}🏴󠁧󠁢󠁥󠁮󠁧󠁿
+                            {% elif "Spain" in league.country %}🇪🇸
+                            {% elif "Italy" in league.country %}🇮🇹
+                            {% elif "Germany" in league.country %}🇩🇪
+                            {% elif "France" in league.country %}🇫🇷
+                            {% else %}🏳️{% endif %}
+                        </span>
+                        {{ league.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <a href="{% url 'manage_squad' %}" class="card"> <div class="icon">👕</div>
+            <h3>Склад</h3>
+            <p>Гравці та тактика</p>
+        </a>
+
+        <a href="{% url 'league_table' %}" class="card">
+            <div class="icon">🏆</div>
+            <h3>Таблиця</h3>
+            <p>Статистика ліги</p>
+        </a>
+
+        <a href="{% url 'market' %}" class="card">
+            <div class="icon">🛒</div>
+            <h3>Трансфери</h3>
+            <p>Ринок гравців</p>
+        </a>
+
+        <a href="{% url 'calendar' %}" class="card">
+            <div class="icon">📅</div>
+            <h3>Календар</h3>
+            <p>Розклад сезону</p>
+        </a>
+
+        <a href="#" class="card" style="opacity: 0.5;">
+            <div class="icon">🏟️</div>
+            <h3>Стадіон</h3>
+            <p>В розробці</p>
+        </a>
+
+        <a href="#" class="card" style="opacity: 0.5;">
+            <div class="icon">📰</div>
+            <h3>Новини</h3>
+            <p>В розробці</p>
+        </a>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Отримуємо приховану дату матчу
+            const timeData = document.getElementById('match-time-data');
+            
+            // Якщо матчу немає - виходимо
+            if (!timeData) return;
+
+            const matchTime = new Date(timeData.textContent).getTime();
+            const countdownEl = document.getElementById('countdown');
+
+            function updateTimer() {
+                const now = new Date().getTime();
+                const distance = matchTime - now;
+
+                // Якщо час вийшов
+                if (distance < 0) {
+                    countdownEl.innerHTML = "МАТЧ!";
+                    countdownEl.style.color = "#e94560";
+                    // Перезавантажуємо сторінку через 2 секунди, щоб сервер "зіграв" матч
+                    setTimeout(() => location.reload(), 2000); 
+                    return;
+                }
+
+                // Розрахунок часу
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                // Відображення
+                countdownEl.innerHTML = 
+                    (hours < 10 ? "0" + hours : hours) + ":" +
+                    (minutes < 10 ? "0" + minutes : minutes) + ":" +
+                    (seconds < 10 ? "0" + seconds : seconds);
+            }
+
+            // Оновлюємо кожну секунду
+            setInterval(updateTimer, 1000);
+            updateTimer(); // Запуск одразу
+        });
+    </script>
+
+</body>
+</html>

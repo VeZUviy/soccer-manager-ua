@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Календар сезону</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: white; margin: 0; padding: 20px; }
+        .top-nav { margin-bottom: 30px; }
+        .btn-back { background: #16213e; color: #ccc; padding: 10px 20px; text-decoration: none; border-radius: 5px; border: 1px solid #0f3460; font-weight: bold; }
+        
+        h1 { text-align: center; margin-bottom: 40px; color: #e94560; }
+        
+        /* Контейнер місяця */
+        .month-block { max-width: 1000px; margin: 0 auto 50px; }
+        .month-title { font-size: 24px; font-weight: bold; margin-bottom: 15px; color: #f1c40f; border-left: 5px solid #f1c40f; padding-left: 15px; }
+
+        /* Сітка календаря */
+        .calendar-grid { 
+            display: grid; 
+            grid-template-columns: repeat(7, 1fr); /* 7 колонок (пн-нд) */
+            gap: 10px; 
+        }
+
+        /* Заголовки днів тижня */
+        .day-header { 
+            text-align: center; background: #0f3460; padding: 10px; 
+            font-weight: bold; color: #a0a0a0; border-radius: 5px; 
+            text-transform: uppercase; font-size: 12px;
+        }
+
+        /* Клітинка дня */
+        .day-cell { 
+            background: #16213e; 
+            min-height: 100px; 
+            border-radius: 5px; 
+            padding: 5px; 
+            border: 1px solid #222; 
+            position: relative;
+        }
+        
+        .day-number { 
+            position: absolute; top: 5px; right: 10px; 
+            font-size: 14px; font-weight: bold; color: #555; 
+        }
+        
+        .today { border: 2px solid #e94560; background: #1f1a2e; }
+        .today .day-number { color: #e94560; }
+
+        /* Подія (Матч) всередині дня */
+        .match-event { 
+            background: #2c3e50; 
+            margin-top: 25px; 
+            padding: 4px; 
+            border-radius: 4px; 
+            font-size: 11px; 
+            text-align: center;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none; 
+            display: block; 
+            color: white;
+            border-left: 3px solid #3498db;
+        }
+        .match-event:hover { background: #34495e; }
+        
+        /* Свій матч */
+        .my-match { border-left-color: #f1c40f; background: #3e3a1e; }
+
+        /* Зіграний матч */
+        .played-match { opacity: 0.7; }
+        .score-badge { font-weight: bold; color: #2ecc71; margin-left: 3px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="{% url 'home' %}" class="btn-back">← Кабінет</a>
+    </div>
+
+    <h1>📅 Календар Сезону</h1>
+
+    {% for month in months %}
+    <div class="month-block">
+        <div class="month-title">{{ month.name }}</div>
+        
+        <div class="calendar-grid">
+            <div class="day-header">Пн</div>
+            <div class="day-header">Вт</div>
+            <div class="day-header">Ср</div>
+            <div class="day-header">Чт</div>
+            <div class="day-header">Пт</div>
+            <div class="day-header" style="color: #e94560;">Сб</div>
+            <div class="day-header" style="color: #e94560;">Нд</div>
+
+            {% for week in month.weeks %}
+                {% for day in week %}
+                    {% if day %}
+                        <div class="day-cell {% if day.is_today %}today{% endif %}">
+                            <span class="day-number">{{ day.day }}</span>
+                            
+                            {% for m in day.matches %}
+                                <a href="{% url 'match_detail' m.id %}" class="match-event {% if m.is_played %}played-match{% endif %} {% if m.home_team == my_team or m.away_team == my_team %}my-match{% endif %}">
+                                    
+                                    {{ m.home_team.name }} vs {{ m.away_team.name }}
+                                    
+                                    {% if m.is_played %}
+                                        <span class="score-badge">{{ m.home_score }}:{{ m.away_score }}</span>
+                                    {% endif %}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div style="background: transparent;"></div>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+        <p style="text-align: center;">Календар порожній. Розпочніть новий сезон!</p>
+    {% endfor %}
+
+</body>
+</html>

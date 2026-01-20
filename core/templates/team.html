@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ team.name }} - Склад</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: white; margin: 0; padding: 20px; }
+        
+        .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .btn-back { background: #16213e; color: #ccc; padding: 10px 20px; text-decoration: none; border-radius: 5px; border: 1px solid #0f3460; font-weight: bold; }
+        .btn-back:hover { background: #0f3460; color: white; }
+
+        .header-card { background: #16213e; padding: 20px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #e94560; display: flex; justify-content: space-between; align-items: center; }
+        .team-title h1 { margin: 0; }
+        .team-stats { color: #a0a0a0; }
+
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 10px; overflow: hidden; }
+        th { background: #0f3460; color: #a0a0a0; text-align: left; padding: 15px; text-transform: uppercase; font-size: 12px; }
+        td { padding: 15px; border-bottom: 1px solid #0f3460; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #1f2b4d; }
+
+        .pos { font-weight: bold; padding: 3px 8px; border-radius: 4px; font-size: 12px; display: inline-block; width: 30px; text-align: center; }
+        .GK { background: #d35400; color: white; }
+        .DEF { background: #2980b9; color: white; }
+        .MID { background: #27ae60; color: white; }
+        .FWD { background: #c0392b; color: white; }
+
+        .clickable-row { cursor: pointer; }
+
+        /* --- КЛАСИ РЕЙТИНГУ (OVR) --- */
+        .ovr-badge {
+            background: #333; color: white; width: 35px; height: 35px; 
+            border-radius: 50%; display: flex; align-items: center; 
+            justify-content: center; font-weight: bold; border: 2px solid #ccc;
+        }
+        .ovr-high { border-color: #f1c40f; } /* Золотий */
+        .ovr-med { border-color: #2ecc71; }  /* Зелений */
+        .ovr-low { border-color: #ccc; }     /* Сірий */
+
+        /* --- КЛАСИ МОРАЛІ --- */
+        .morale-high { color: #2ecc71; font-weight: bold; } /* Зелений */
+        .morale-bad { color: #e74c3c; font-weight: bold; }  /* Червоний */
+        .morale-avg { color: #f1c40f; font-weight: bold; }  /* Жовтий */
+
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="{% url 'home' %}" class="btn-back">← Кабінет</a>
+    </div>
+
+    <div class="header-card">
+        <div class="team-title">
+            <h1>{{ team.name }}</h1>
+            <div class="team-stats">Бюджет: ${{ team.budget }} | Рівень бази: {{ team.training_level }}</div>
+        </div>
+        <div style="font-size: 40px;">🛡️</div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Поз</th>
+                <th>Гравець</th>
+                <th>Вік</th>
+                <th>Талант</th>
+                <th>OVR</th>
+                <th>Мораль</th>
+                <th>Ігри</th>
+                <th>Голи</th>
+                <th>Втома</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in players %}
+        
+        <tr onclick="location.href='{% url 'player_profile' p.id %}'" class="clickable-row">
+            
+            <td><span class="pos {{ p.position }}">{{ p.position }}</span></td>
+            
+            <td><strong>{{ p.last_name }}</strong> {{ p.first_name }}</td>
+            
+            <td>{{ p.age }}</td>
+
+            <td>
+                <div class="ovr-badge {% if p.overall >= 80 %}ovr-high{% elif p.overall >= 70 %}ovr-med{% else %}ovr-low{% endif %}">
+                    {{ p.overall }}
+                </div>
+            </td>
+
+            <td>
+    <div style="font-weight: bold; font-size: 14px;">
+        {% if p.talent >= 9 %}
+            <span style="color: #f1c40f;">💎 {{ p.talent }}</span> {% elif p.talent >= 7 %}
+            <span style="color: #e67e22;">⭐ {{ p.talent }}</span> {% elif p.talent >= 4 %}
+            <span style="color: #bdc3c7;">★ {{ p.talent }}</span> {% else %}
+            <span style="color: #7f8c8d;">• {{ p.talent }}</span> {% endif %}
+    </div>
+</td>
+
+            <td class="{% if p.morale > 80 %}morale-high{% elif p.morale < 50 %}morale-bad{% else %}morale-avg{% endif %}">
+                {{ p.morale }}
+            </td>
+
+            <td style="color: #ccc;">{{ p.matches_played }}</td>
+            <td style="color: #2ecc71; font-weight: bold;">{{ p.goals_scored }}</td>
+            
+            <td>
+                <div style="background: #0f3460; width: 50px; height: 6px; border-radius: 3px;">
+                    <div style="background: #2ecc71; width: {{ p.stamina }}%; height: 100%; border-radius: 3px;"></div>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

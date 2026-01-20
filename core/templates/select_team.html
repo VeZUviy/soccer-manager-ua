@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Оберіть клуб</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: white; margin: 0; padding: 20px; text-align: center; }
+        
+        h1 { margin-bottom: 10px; }
+        p { color: #a0a0a0; margin-bottom: 40px; }
+
+        .teams-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+            gap: 20px; 
+            max-width: 1000px; 
+            margin: 0 auto; 
+        }
+
+        .team-card { 
+            background: #16213e; 
+            padding: 20px; 
+            border-radius: 10px; 
+            border: 1px solid #0f3460; 
+            transition: transform 0.2s; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between;
+        }
+        
+        .team-card:hover { transform: translateY(-5px); border-color: #e94560; }
+
+        .team-name { font-size: 20px; font-weight: bold; margin-bottom: 10px; }
+        .team-budget { color: #2ecc71; font-weight: bold; margin-bottom: 15px; }
+        
+        button { 
+            width: 100%; 
+            padding: 10px; 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-weight: bold; 
+        }
+        button:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+
+    <h1>Оберіть свою команду</h1>
+    <p>Ці клуби зараз без менеджера. Очоліть один з них!</p>
+
+    <div class="teams-grid">
+        {% for team in teams %}
+        <div class="team-card">
+            <div>
+                <div style="font-size: 40px; margin-bottom: 10px;">🛡️</div>
+                <div class="team-name">{{ team.name }}</div>
+                <div class="team-budget">Бюджет: ${{ team.budget }}</div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="team_id" value="{{ team.id }}">
+                <button type="submit">Підписати контракт ✍️</button>
+            </form>
+        </div>
+        {% empty %}
+            <p style="grid-column: 1/-1; font-size: 18px;">На жаль, усі команди зайняті. Чекайте звільнення тренерів!</p>
+        {% endfor %}
+    </div>
+
+</body>
+</html>
